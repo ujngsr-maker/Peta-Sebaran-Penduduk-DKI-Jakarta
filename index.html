@@ -1,1 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peta Sebaran Penduduk DKI Jakarta</title>
+  
+  <!-- Library CSS Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  
+  <style>
+    body { margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    #map { width: 100%; height: 100vh; }
+    .info-box {
+      padding: 10px 14px;
+      background: white;
+      box-shadow: 0 0 15px rgba(0,0,0,0.2);
+      border-radius: 5px;
+    }
+    .info-box h4 { margin: 0 0 5px; color: #333; }
+  </style>
+</head>
+<body>
 
+  <div id="map"></div>
+
+  <!-- Library JavaScript Leaflet -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // 1. Inisialisasi peta berpusat di DKI Jakarta
+    var map = L.map('map').setView([-6.2088, 106.8456], 11);
+
+    // 2. Tambahkan peta dasar (OpenStreetMap)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // 3. Judul Peta di pojok kanan atas
+    var info = L.control();
+    info.onAdd = function () {
+      this._div = L.DomUtil.create('div', 'info-box');
+      this._div.innerHTML = '<h4>Peta Sebaran Penduduk DKI Jakarta</h4>Klik lingkaran wilayah untuk melihat detail.';
+      return this._div;
+    };
+    info.addTo(map);
+
+    // 4. Data contoh sebaran penduduk per Kota/Kabupaten Administrasi (dapat diganti data GeoJSON/BPS)
+    var dataWilayah = [
+      { nama: "Jakarta Timur", lat: -6.2250, lng: 106.9004, penduduk: "3.079.618 jiwa", warna: "#d73027" },
+      { nama: "Jakarta Barat", lat: -6.1674, lng: 106.7637, penduduk: "2.463.560 jiwa", warna: "#fc8d59" },
+      { nama: "Jakarta Selatan", lat: -6.2615, lng: 106.8106, penduduk: "2.235.606 jiwa", warna: "#fee08b" },
+      { nama: "Jakarta Utara", lat: -6.1384, lng: 106.8639, penduduk: "1.802.919 jiwa", warna: "#d9ef8b" },
+      { nama: "Jakarta Pusat", lat: -6.1865, lng: 106.8341, penduduk: "1.057.270 jiwa", warna: "#91cf60" },
+      { nama: "Kepulauan Seribu", lat: -5.6122, lng: 106.6170, penduduk: "28.523 jiwa", warna: "#1a9850" }
+    ];
+
+    // 5. Menampilkan lingkaran proporsional berdasarkan jumlah penduduk
+    dataWilayah.forEach(function(item) {
+      var angkaPenduduk = parseInt(item.penduduk.replace(/\./g, ''));
+      var radiusLingkaran = Math.sqrt(angkaPenduduk) * 1.8;
+
+      L.circle([item.lat, item.lng], {
+        color: item.warna,
+        fillColor: item.warna,
+        fillOpacity: 0.6,
+        radius: radiusLingkaran
+      })
+      .addTo(map)
+      .bindPopup("<b>" + item.nama + "</b><br>Jumlah Penduduk: " + item.penduduk);
+    });
+  </script>
+
+</body>
+</html>
